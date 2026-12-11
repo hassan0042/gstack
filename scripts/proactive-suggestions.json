@@ -104,8 +104,8 @@
       "voice_line": "Voice triggers (speech-to-text aliases): \"upgrade the tools\", \"update the tools\", \"gee stack upgrade\", \"g stack upgrade\"."
     },
     "gtm": {
-      "lead": "Go-to-market and launch planner.",
-      "routing": "Seven phases: launch shape, the customer\n(narrowest ICP, trigger moment, today's alternative), positioning, one or two\nchannels picked on purpose, pricing hypothesis, a dated launch sequence, and\nkill/double-down metrics set before launch. Saves a GTM plan doc next to your\n/office-hours design doc. Use when asked to \"write a launch plan\", \"GTM plan\",\n\"go-to-market\", \"how do we launch this\", \"who do we sell this to\", or\n\"how do we get our first users\".\nProactively invoke this skill when the product or feature is built (or nearly\nbuilt) and the user asks how to get it in front of people. Use after\n/office-hours, alongside or after /plan-ceo-review.",
+      "lead": "Go-to-market and launch planner, for your own product or one you're launching for a client.",
+      "routing": "Starts with a launch brief (client, product, launch date,\napprovers), then works through the customer, positioning, channels, pricing\n(locked or not), milestones from internal dogfood to alpha, beta, a 50% staged\nrollout with an A/B test, and GA, plus the go/no-go rule for full launch, set\nbefore anyone sees the data. Saves a GTM plan doc next to your /office-hours\ndesign doc. Use when asked to \"write a launch plan\", \"GTM plan\",\n\"go-to-market\", \"how do we launch this\", \"launch plan for a client\",\n\"rollout plan\", or \"how do we get our first users\".\nProactively invoke this skill when the product or feature is built (or nearly\nbuilt) and the user asks how to get it in front of people. Use after\n/office-hours, alongside or after /plan-ceo-review.",
       "voice_line": null
     },
     "guard": {
