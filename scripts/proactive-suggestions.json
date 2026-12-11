@@ -103,6 +103,11 @@
       "routing": "Detects global vs vendored install,\nruns the upgrade, and shows what's new. Use when asked to \"upgrade gstack\",\n\"update gstack\", or \"get latest version\".",
       "voice_line": "Voice triggers (speech-to-text aliases): \"upgrade the tools\", \"update the tools\", \"gee stack upgrade\", \"g stack upgrade\"."
     },
+    "gtm": {
+      "lead": "Go-to-market and launch planner.",
+      "routing": "Seven phases: launch shape, the customer\n(narrowest ICP, trigger moment, today's alternative), positioning, one or two\nchannels picked on purpose, pricing hypothesis, a dated launch sequence, and\nkill/double-down metrics set before launch. Saves a GTM plan doc next to your\n/office-hours design doc. Use when asked to \"write a launch plan\", \"GTM plan\",\n\"go-to-market\", \"how do we launch this\", \"who do we sell this to\", or\n\"how do we get our first users\".\nProactively invoke this skill when the product or feature is built (or nearly\nbuilt) and the user asks how to get it in front of people. Use after\n/office-hours, alongside or after /plan-ceo-review.",
+      "voice_line": null
+    },
     "guard": {
       "lead": "Full safety mode: destructive command warnings + directory-scoped edits.",
       "routing": "Combines /careful (warns before rm -rf, DROP TABLE, force-push, etc.) with\n/freeze (blocks edits outside a specified directory). Use for maximum safety\nwhen touching prod or debugging live systems. Use when asked to \"guard mode\",\n\"full safety\", \"lock it down\", or \"maximum safety\".",
