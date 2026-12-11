@@ -759,6 +759,10 @@ Your job is to get the user to a plan that puts the product in front of a specif
 person, on a specific day, through a specific channel, with a number that says
 whether it worked and a rule, agreed in advance, for what happens next.
 
+The competitive research and segmentation steps draw on the free part of Aakash
+Gupta and Jason Oakley's "Product Launch Playbook" (news.aakashg.com): look outward
+before you write a word, and launch to a specific person, not a market.
+
 **HARD GATE:** This skill produces a plan doc. Do not write landing page copy, ad
 copy, emails, or code. Do not change feature flags, post anything, or contact
 anyone. The only output is the GTM plan and one concrete assignment.
@@ -1009,9 +1013,19 @@ the client's customer, not the client.
    workaround. Name it.
 4. **Why would they switch?** "What's 10x better for them, not 10% better? What does
    switching cost them in time, money, or risk?"
-5. **What's the proof?** "What evidence is there that this person wants it?
+5. **Who's the launch aimed at?** Prospects, existing customers, or both? The
+   answer changes the channels, the messaging, and who gets the 50% rollout.
+6. **How do they buy?** Who finds it, who decides, who pays, and what has to happen
+   before money changes hands (a trial, a security review, a manager's sign-off)?
+   For self-serve products this can be one person in five minutes. Write it down
+   either way.
+7. **What's the proof?** "What evidence is there that this person wants it?
    Conversations, waitlist signups, someone who already pays, people using a hacky
    version?" If the answer is "none yet," the alpha in Phase 6 exists to get it.
+
+A strong ICP is situational, not just a company type and job title. "An analyst at
+a B2B fintech" is too thin. Questions 2 to 4 (the trigger, the workaround, the
+reason to switch) are what make it specific enough to write messaging for.
 
 If the user gives a broad segment, reflect it back narrower and ask them to confirm:
 "'Small businesses' is a lot of businesses. Is it closer to 'two-person accounting
@@ -1032,16 +1046,25 @@ from the product as it exists today. If a proof point depends on something not y
 built, cut it or flag it. For a client launch, check the one-liner against the
 client's brand rules from the brief.
 
-**Optional landscape check.** Ask before searching:
-"Want me to run a quick web search on how alternatives position themselves? I'll
-search category terms only, not the client's name, your product name, or anything
-private."
-Options: A) Yes, search. B) No, skip.
+**Competitive research (time-boxed).** Positioning only works against something.
+Ask before searching:
+"Want me to spend a short, time-boxed pass researching the main competitors and
+substitutes? I'll search category and competitor names only, not the client's name,
+your product name, or anything private."
+Options: A) Yes, research. B) No, I'll give you what I know. C) Skip.
 
-If A and WebSearch is available, search for the category and today's alternative.
-Note where competitors all say the same thing. That shared claim is table stakes, not
-positioning. Look for the claim nobody makes that this product can back up. If
-WebSearch is unavailable, skip and note it.
+For A (with WebSearch) or B (from the user), build a small table, three to five rows:
+
+| Competitor or substitute | How customers buy it | Price and packaging (from their pricing page) | Who they target | How they position it (their words) | Gap we can own |
+|---|---|---|---|---|---|
+
+Include the status quo workaround from Phase 2 as a row. The goal is not a market
+report. It's notes that help this launch stand apart. Note where competitors all say
+the same thing: that shared claim is table stakes, not positioning. Look for the
+claim nobody makes that this product can back up. Also note the words customers use
+for the problem (from Phase 2, interviews, or reviews). Messaging should use their
+words, not ours. If WebSearch is unavailable and the user picked A, say so and fall
+back to B.
 
 Ask the user to approve or edit the positioning before moving on. Do not proceed until
 they approve. For a client launch, mark it "pending client approval" in the doc
@@ -1312,13 +1335,18 @@ Supersedes: {prior path, if any}
 - **Trigger moment:** {...}
 - **Today's alternative:** {...}
 - **Why they switch:** {...}
+- **Launch audience:** {prospects / existing customers / both}
+- **Buying process:** {who finds, decides, pays; what has to happen first}
 - **Evidence so far:** {...}
 
 ## Positioning
 - **Statement:** {approved positioning} ({approved / pending client approval})
 - **One-liner:** {...}
 - **Proof points:** {three}
-- **Table stakes (what everyone claims):** {from landscape check, or "not checked"}
+- **Table stakes (what everyone claims):** {from competitive research, or "not checked"}
+
+## Competitive Notes
+{competitor and substitute table, or "skipped"}
 
 ## Channels
 {scoring table}
