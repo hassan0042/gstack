@@ -103,6 +103,11 @@
       "routing": "Detects global vs vendored install,\nruns the upgrade, and shows what's new. Use when asked to \"upgrade gstack\",\n\"update gstack\", or \"get latest version\".",
       "voice_line": "Voice triggers (speech-to-text aliases): \"upgrade the tools\", \"update the tools\", \"gee stack upgrade\", \"g stack upgrade\"."
     },
+    "gtm": {
+      "lead": "Go-to-market and launch planner, for your own product or a client's.",
+      "routing": "Follows\nthe 11-step product launch playbook, sized by launch tier: research, ICP,\npricing and packaging, positioning, launch team, OKRs, channels, milestones\n(alpha, beta, 50% A/B rollout, GA), bill of materials, enablement, launch day.\nUse when asked to \"write a launch plan\", \"GTM plan\", \"go-to-market\",\n\"how do we launch this\", \"launch plan for a client\", or \"rollout plan\".\nProactively invoke when the product is built (or nearly) and the user asks how\nto get it in front of people. Use after /office-hours.",
+      "voice_line": null
+    },
     "guard": {
       "lead": "Full safety mode: destructive command warnings + directory-scoped edits.",
       "routing": "Combines /careful (warns before rm -rf, DROP TABLE, force-push, etc.) with\n/freeze (blocks edits outside a specified directory). Use for maximum safety\nwhen touching prod or debugging live systems. Use when asked to \"guard mode\",\n\"full safety\", \"lock it down\", or \"maximum safety\".",

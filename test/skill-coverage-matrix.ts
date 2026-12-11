@@ -127,6 +127,7 @@ export const SKILL_COVERAGE: Record<string, SkillCoverage> = {
   },
 
   // ─── Polish + design ────────────────────────────────────────
+  gtm: { gate: ['test/skill-coverage-floor.test.ts'], periodic: [] },
   'design-review': { gate: ['test/skill-coverage-floor.test.ts'], periodic: [] },
   'design-consultation': { gate: ['test/skill-coverage-floor.test.ts'], periodic: [] },
   'design-shotgun': { gate: ['test/skill-coverage-floor.test.ts'], periodic: [] },
