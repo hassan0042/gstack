@@ -21,7 +21,7 @@ Invoke them by name (e.g., `/office-hours`).
 | `/plan-tune` | Self-tune AskUserQuestion sensitivity per question. |
 | `/autoplan` | One command runs CEO → design → eng → DX review. |
 | `/design-consultation` | Build a complete design system from scratch. |
-| `/gtm` | Go-to-market and launch plan: ICP, positioning, channels, pricing, launch sequence, kill/double-down metrics. |
+| `/gtm` | Go-to-market and launch plan, including client launches: brief, ICP, positioning, channels, pricing, alpha/beta/50% A/B rollout/GA milestones, go/no-go rules. |
 | `/spec` | Turn vague intent into a precise, executable spec in five phases. Files a GitHub issue, optionally spawns a Claude Code agent in a fresh worktree, and lets `/ship` close the source issue on merge. |
 
 ### Implementation + review
