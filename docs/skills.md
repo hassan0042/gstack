@@ -5,7 +5,7 @@ Detailed guides for every gstack skill — philosophy, workflow, and examples.
 | Skill | Your specialist | What they do |
 |-------|----------------|--------------|
 | [`/office-hours`](#office-hours) | **YC Office Hours** | Start here. Six forcing questions that reframe your product before you write code. Pushes back on your framing, challenges premises, generates implementation alternatives. Design doc feeds into every downstream skill. |
-| [`/gtm`](#gtm) | **Launch Planner** | Go-to-market plan for your product or a client's: launch brief, narrowest ICP, positioning, channels, pricing (locked or not), alpha/beta/50% A/B rollout/GA milestones, and the go/no-go rule set before launch. |
+| [`/gtm`](#gtm) | **Launch Planner** | Go-to-market plan for your product or a client's, on the 11-step launch playbook sized by launch tier: brief, research, ICP, pricing and packaging, positioning, RACI, OKRs, channels, alpha/beta/50% A/B rollout/GA milestones, enablement, and the go/no-go rule set before launch. |
 | [`/spec`](#spec) | **Spec Author** | Turn vague intent into a precise, executable spec in five phases. Backlog-ready output that downstream skills can pick up. Optional agent spawn at the end. |
 | [`/plan-ceo-review`](#plan-ceo-review) | **CEO / Founder** | Rethink the problem. Find the 10-star product hiding inside the request. Four modes: Expansion, Selective Expansion, Hold Scope, Reduction. |
 | [`/plan-eng-review`](#plan-eng-review) | **Eng Manager** | Lock in architecture, data flow, diagrams, edge cases, and tests. Forces hidden assumptions into the open. |
@@ -128,7 +128,7 @@ This is my **launch planner mode**.
 
 Building it was the easy part. `/gtm` takes the design doc from `/office-hours` and turns it into a plan that puts the product in front of a specific person, on a specific day, through a specific channel, with a number that says whether it worked.
 
-It starts with a launch brief (works for client launches too: client, approver, GA date, who owns what), then the customer (narrowest ICP, trigger moment, what they use today), positioning, channels (scored, then cut to one or two), and pricing (locked or not, and what it is). Then milestones: dogfood, alpha, beta, a 50% staged rollout with an A/B test, and GA. The decision rule for going to 100% is written down and signed off before the rollout starts, so the numbers can't talk you into anything afterward.
+It follows the 11-step product launch playbook from Aakash Gupta and Jason Oakley, sized by launch tier: a Tier 1 launch gets every step, a Tier 3 update gets a one-page plan, and a Tier 4 silent release gets told it doesn't need one. It starts with a launch brief (works for client launches too: client, approver, launch date, who owns what), then the customer (narrowest ICP, trigger moment, what they use today), positioning, channels (scored, then cut to one or two), and pricing (locked or not, and what it is). Then milestones: dogfood, alpha, beta, a 50% staged rollout with an A/B test, and GA. The decision rule for going to 100% is written down and signed off before the rollout starts, so the numbers can't talk you into anything afterward.
 
 Output is a GTM plan saved to `~/.gstack/projects/` next to your design doc, plus one concrete assignment for this week.
 
