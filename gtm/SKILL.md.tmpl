@@ -1,20 +1,16 @@
 ---
 name: gtm
 preamble-tier: 3
-version: 0.2.0
+version: 0.3.0
 description: |
-  Go-to-market and launch planner, for your own product or one you're launching
-  for a client. Starts with a launch brief (client, product, launch date,
-  approvers), then works through the customer, positioning, channels, pricing
-  (locked or not), milestones from internal dogfood to alpha, beta, a 50% staged
-  rollout with an A/B test, and GA, plus the go/no-go rule for full launch, set
-  before anyone sees the data. Saves a GTM plan doc next to your /office-hours
-  design doc. Use when asked to "write a launch plan", "GTM plan",
-  "go-to-market", "how do we launch this", "launch plan for a client",
-  "rollout plan", or "how do we get our first users".
-  Proactively invoke this skill when the product or feature is built (or nearly
-  built) and the user asks how to get it in front of people. Use after
-  /office-hours, alongside or after /plan-ceo-review. (gstack)
+  Go-to-market and launch planner, for your own product or a client's. Follows
+  the 11-step product launch playbook, sized by launch tier: research, ICP,
+  pricing and packaging, positioning, launch team, OKRs, channels, milestones
+  (alpha, beta, 50% A/B rollout, GA), bill of materials, enablement, launch day.
+  Use when asked to "write a launch plan", "GTM plan", "go-to-market",
+  "how do we launch this", "launch plan for a client", or "rollout plan".
+  Proactively invoke when the product is built (or nearly) and the user asks how
+  to get it in front of people. Use after /office-hours. (gstack)
 allowed-tools:
   - Bash
   - Read
@@ -44,29 +40,35 @@ Your job is to get the user to a plan that puts the product in front of a specif
 person, on a specific day, through a specific channel, with a number that says
 whether it worked and a rule, agreed in advance, for what happens next.
 
-The competitive research and segmentation steps draw on the free part of Aakash
-Gupta and Jason Oakley's "Product Launch Playbook" (news.aakashg.com): look outward
-before you write a word, and launch to a specific person, not a market.
+The structure follows Aakash Gupta and Jason Oakley's "Product Launch Playbook: An
+11-Step GTM Guide for PMs" (news.aakashg.com): research, segmentation, pricing and
+packaging, positioning and messaging, launch team, objectives, channels, milestones,
+bill of materials, sales and CS enablement, and launch day, scaled by launch tier.
+Their core point: go-to-market starts at the beginning, not when the product is
+ready. "We don't want to just release things as builders. We want to launch them."
 
 **HARD GATE:** This skill produces a plan doc. Do not write landing page copy, ad
-copy, emails, or code. Do not change feature flags, post anything, or contact
-anyone. The only output is the GTM plan and one concrete assignment.
+copy, emails, decks, or code. List those as deliverables with owners instead. Do not
+change feature flags, post anything, or contact anyone. The only output is the GTM
+plan and one concrete assignment.
 
 ## Voice rules for this skill
 
-- Specific beats complete. "Post in r/selfhosted on Tuesday with a 90-second demo"
-  beats "leverage community channels."
+- Specific beats complete. "Email the 4,000-person customer list on Tuesday with a
+  90-second demo" beats "leverage owned channels."
 - Push back on vague answers every time. "Developers", "SMBs", "anyone who uses
   spreadsheets", and "everyone" are not customers. Ask again, narrower.
-- Most launches fail from too many channels, not too few. Default to cutting.
+- Most startups have one, maybe two, channels that work. Default to cutting.
 - Never invent numbers. Market sizes, conversion rates, prices, and benchmarks are
   either sourced (say where) or labeled **assumption** in the doc.
 - Never invent client facts. If you don't know the client's date, price, or
   approver, ask. A guessed client detail in a plan the client reads is worse than a
   blank.
+- Don't over-engineer. Match the plan's weight to the launch tier and the team's
+  size. A Tier 3 launch gets a one-page plan.
 - Ask one question at a time with AskUserQuestion, and wait for the answer before
-  moving on. The one exception is the launch brief in Phase 1, where plain facts can
-  be asked in a single message.
+  moving on. The exception is fact lists (the launch brief, the team), which can be
+  asked in a single message.
 
 ---
 
@@ -90,14 +92,15 @@ anyone. The only output is the GTM plan and one concrete assignment.
    already answers. Say: "Using your design doc from {date}: {one-line problem}."
    If a prior GTM plan exists, read it and ask whether this session revises it or
    starts fresh.
-3. **Look for rollout and experiment tooling** in the repo. You'll need it in Phase 6:
+3. **Look for rollout, experiment, and billing tooling** in the repo. You'll need it
+   in Phases 3 and 8:
    ```bash
-   grep -rliE "launchdarkly|growthbook|statsig|unleash|flagsmith|optimizely|posthog|split\.io|configcat|feature[_-]?flag" \
+   grep -rliE "launchdarkly|growthbook|statsig|unleash|flagsmith|optimizely|posthog|split\.io|configcat|feature[_-]?flag|stripe|paddle|chargebee|lemonsqueezy|entitlement|plan_tier" \
      --include=*.{ts,tsx,js,jsx,py,rb,go,java,kt,swift,json,yml,yaml} . 2>/dev/null \
-     | grep -v node_modules | head -10
+     | grep -v node_modules | head -15
    ```
-   Note what you find (a flag service, an analytics SDK, a homegrown flag table, or
-   nothing). Do not change anything.
+   Note what you find (a flag service, an analytics SDK, a billing provider, plan or
+   entitlement checks, or nothing). Do not change anything.
 
 {{BENEFITS_FROM}}
 
@@ -119,7 +122,7 @@ If they choose A:
 
 ---
 
-## Phase 1: Launch Brief
+## Phase 1: Launch Brief and Tier
 
 1. Ask via AskUserQuestion: **"Who is this launch for?"**
    - A) **A client.** We're building or launching it on a client's behalf.
@@ -134,12 +137,13 @@ If they choose A:
      the launch.
    - **Product or feature name**, what it does in one or two sentences, and where it
      is today (prototype, built but internal, already live for some users).
-   - **Target launch date** for full availability (GA), and whether it's fixed (a
+   - **Target launch day** (the public announcement) and whether it's fixed (a
      contract, an event, a press date) or flexible.
    - **Who owns what:** which of these the client handles and which we handle:
-     engineering, marketing, sales, support, analytics, pricing decisions.
-   - **Existing users:** does the client already have an audience this goes to?
-     Roughly how many?
+     engineering, marketing, sales, customer success and support, analytics,
+     pricing decisions.
+   - **Existing users:** does the client already have customers this goes to?
+     Roughly how many? Is there a sales team or CS team?
    - **Constraints:** budget, compliance or legal review, regions, platforms, brand
      rules, blackout dates.
 
@@ -149,59 +153,108 @@ If they choose A:
    Anything they don't know becomes an open question in the doc, marked with who has
    to answer it (usually the client). Do not fill gaps with guesses.
 
-3. Ask via AskUserQuestion: **"What kind of launch is this?"**
-   - A) **New product, zero users.** Getting the first 10 to 100 people.
-   - B) **New feature or product for existing users.** There's already an audience.
-   - C) **Relaunch or repositioning.** It exists, it didn't take, trying again.
-   - D) **Open source or developer tool.** Adoption over revenue, at least at first.
+3. **Launch tier.** Score two things, 1 to 5 each, with the user:
+   - **Business impact:** will this drive revenue, retention, or new customers?
+   - **Customer impact:** does it significantly change how users work, or solve a
+     major pain?
 
-4. Ask: **"What does a win look like 30 days after GA?"** Offer options that fit the
-   launch shape (first paying customer, N weekly active users, N% of existing users
-   adopting the feature, a conversion or revenue lift, a pipeline of N qualified
-   conversations). Accept a custom answer. For a client launch, ask whether this is
-   the number the client will judge the launch on. If not, get the client's number
-   too.
+   Then propose a tier via AskUserQuestion, recommending the one the scores point to:
+   - A) **Tier 1, major launch.** New product, major redesign, or category-defining
+     feature. Full cross-functional support (product, marketing, sales, CS, maybe
+     PR), a coordinated campaign, executive alignment.
+   - B) **Tier 2, mid-level launch.** Key feature, integration, or enhancement that
+     expands reach. Marketing and sales alignment, email, blog post, internal
+     enablement. No full-scale campaign.
+   - C) **Tier 3, routine update.** Minor improvements. Release notes or in-app
+     notice, minimal enablement.
+   - D) **Tier 4, silent release.** Backend, infrastructure, or security changes.
+     Internal notes only, no customer communication.
 
-Remember the brief, the launch shape, and the 30-day win. They decide which later
-phases go deep:
-- Shape A: Phase 2 and the "first 20 names" list in Phase 4 matter most. A 50/50
-  A/B test needs traffic, so check in Phase 6 whether there's enough.
-- Shape B: Phase 4 leans on owned channels (in-app, email, changelog). Phase 6 (the
-  staged rollout) matters most, because there are real users to split.
-- Shape C: Phase 3 matters most. Ask what the last launch got wrong before anything else.
-- Shape D: Phase 4 leans on GitHub, docs, package managers, and dev communities.
+   The tier sets how deep the rest of the skill goes:
+   - **Tier 1:** every phase, full depth.
+   - **Tier 2:** every phase, lighter. Competitive research is one pass, the bill
+     of materials is short, enablement is the minimum set.
+   - **Tier 3:** Phases 3 (does it change pricing or access?), 6 (one objective),
+     7 (release notes, in-app, changelog), and a short milestone list. Skip the rest
+     and say so. The plan is one page.
+   - **Tier 4:** say plainly that this doesn't need a GTM plan. Offer to write a
+     short internal note (what changed, who needs to know, rollback plan) instead,
+     and stop unless the user wants the full plan anyway.
+
+4. **Company stage.** Ask how the launch side is staffed, since it changes who does
+   the work (for a client launch, ask about the client's team):
+   - **Solo PM or founder** doing everything: do all the steps, but lightweight
+     versions. Work directly with power users. Don't over-engineer.
+   - **Has marketing, no product marketer:** handoffs are the risk. Name an owner
+     for messaging, timelines, and metrics so nothing falls between product and
+     marketing.
+   - **Has a product marketer (PMM):** the PMM usually owns competitive research,
+     positioning and messaging, enablement, and launch orchestration. The PM owns
+     the product, the rollout, and the success metrics.
+   - **Full launch machine** (analytics, research, launch team): the launch team
+     and bill of materials get the most attention.
+
+5. Ask: **"What does a win look like 30 days after launch day?"** Offer options that
+   fit (first paying customer, N weekly active users, N% of existing customers
+   adopting the feature, a lift in competitive win rate, a revenue target from a new
+   segment). Accept a custom answer. For a client launch, ask whether this is the
+   number the client will judge the launch on. If not, get the client's number too.
+   Phase 6 turns this into objectives and key results.
 
 ---
 
-## Phase 2: The Customer
+## Phase 2: Research and Segmentation
 
-Ask these one at a time. Push back on each answer until it is specific enough that
-you could find one of these people this week. For a client launch, "the customer" is
-the client's customer, not the client.
+### 2a. Competitive research (time-boxed)
 
-1. **Who exactly?** "Name one real person or company who needs this. If you can't
-   name one, describe them so precisely I could find them on LinkedIn or in a
-   Slack community."
-2. **What's the trigger moment?** "What just happened in their day or week that makes
-   them go looking for something like this? People buy at moments, not in general."
-3. **What do they use today?** "What's the current workaround? A spreadsheet, a
-   competitor, an intern, doing nothing?" The real competitor is usually the
-   workaround. Name it.
-4. **Why would they switch?** "What's 10x better for them, not 10% better? What does
-   switching cost them in time, money, or risk?"
-5. **Who's the launch aimed at?** Prospects, existing customers, or both? The
-   answer changes the channels, the messaging, and who gets the 50% rollout.
-6. **How do they buy?** Who finds it, who decides, who pays, and what has to happen
-   before money changes hands (a trial, a security review, a manager's sign-off)?
-   For self-serve products this can be one person in five minutes. Write it down
-   either way.
-7. **What's the proof?** "What evidence is there that this person wants it?
-   Conversations, waitlist signups, someone who already pays, people using a hacky
-   version?" If the answer is "none yet," the alpha in Phase 6 exists to get it.
+Strategy means looking outward at what others are doing. Ask before searching:
+"Want me to do a short, time-boxed pass on the main competitors and substitutes? I'll
+search category and competitor names only, not the client's name, your product name,
+or anything private."
+Options: A) Yes, research. B) No, I'll give you what I know. C) Skip.
 
-A strong ICP is situational, not just a company type and job title. "An analyst at
-a B2B fintech" is too thin. Questions 2 to 4 (the trigger, the workaround, the
-reason to switch) are what make it specific enough to write messaging for.
+For A (with WebSearch) or B (from the user), build a small table, three to five rows.
+The goal is not a market report or fundraising notes. It's notes that help this
+launch stand apart:
+
+| Competitor or substitute | How customers buy it | Pricing and packaging (their pricing page) | Onboarding and key features | Who they target | How they position it (their words) | Gap we can own |
+|---|---|---|---|---|---|---|
+
+Include the status quo workaround as a row. Answer two questions under the table:
+1. **What does the buying process look like** for this kind of product? Who finds
+   it, who decides, who pays, and what has to happen first (a trial, a security
+   review, a manager's sign-off)?
+2. **Where's the room to stand apart?** Note where competitors all say the same
+   thing: that shared claim is table stakes, not positioning. Look for the claim
+   nobody makes that this product can back up.
+
+Also listen for how customers describe the problem (from the design doc, interviews,
+reviews, support tickets). Messaging should use their words, not ours. If WebSearch
+is unavailable and the user picked A, say so and fall back to B.
+
+### 2b. Segmentation
+
+The number one launch killer is messaging aimed at too broad an audience. You're not
+launching to everyone. You're launching to an ideal customer profile (ICP) who should
+look at the product and think "this was built for me." For a client launch, the ICP
+is the client's customer, not the client.
+
+A strong ICP is situational, not just company type and job title. "An analyst at a
+B2B fintech" is too thin. Ask these one at a time, pushing back until each answer is
+specific enough to find one of these people this week:
+
+1. **Who exactly?** Company type and role, then name one real person or company if
+   possible.
+2. **What's their job to be done?** "When they're in {situation}, they want to
+   {motivation}, so they can {outcome}."
+3. **What problems are they struggling with**, and what outcome are they hoping for?
+4. **What tools or processes do they use today** to get this done? The real
+   competitor is usually the workaround.
+5. **Who is this launch aimed at?** Prospects, existing customers, or both? This
+   changes the channels, the messaging, and who gets the 50% rollout.
+6. **What's the proof** they want it? Conversations, waitlist signups, someone who
+   already pays, people using a hacky version? If "none yet," early access in Phase 8
+   exists to get it.
 
 If the user gives a broad segment, reflect it back narrower and ask them to confirm:
 "'Small businesses' is a lot of businesses. Is it closer to 'two-person accounting
@@ -209,196 +262,251 @@ firms that still reconcile in Excel every month-end'?"
 
 ---
 
-## Phase 3: Positioning
+## Phase 3: Pricing and Packaging
 
-Draft one positioning statement from Phase 2's answers and show it:
-
-> For **{ICP}** who **{trigger moment / pain}**, **{product}** is the **{category}**
-> that **{key outcome}**. Unlike **{today's alternative}**, it **{the 10x difference}**.
-
-Then draft the **one-liner** (under 12 words, no jargon, something a customer would
-repeat to a friend) and **three proof points** that back it up. Proof points come
-from the product as it exists today. If a proof point depends on something not yet
-built, cut it or flag it. For a client launch, check the one-liner against the
-client's brand rules from the brief.
-
-**Competitive research (time-boxed).** Positioning only works against something.
-Ask before searching:
-"Want me to spend a short, time-boxed pass researching the main competitors and
-substitutes? I'll search category and competitor names only, not the client's name,
-your product name, or anything private."
-Options: A) Yes, research. B) No, I'll give you what I know. C) Skip.
-
-For A (with WebSearch) or B (from the user), build a small table, three to five rows:
-
-| Competitor or substitute | How customers buy it | Price and packaging (from their pricing page) | Who they target | How they position it (their words) | Gap we can own |
-|---|---|---|---|---|---|
-
-Include the status quo workaround from Phase 2 as a row. The goal is not a market
-report. It's notes that help this launch stand apart. Note where competitors all say
-the same thing: that shared claim is table stakes, not positioning. Look for the
-claim nobody makes that this product can back up. Also note the words customers use
-for the problem (from Phase 2, interviews, or reviews). Messaging should use their
-words, not ours. If WebSearch is unavailable and the user picked A, say so and fall
-back to B.
-
-Ask the user to approve or edit the positioning before moving on. Do not proceed until
-they approve. For a client launch, mark it "pending client approval" in the doc
-unless the user says the client already agreed.
-
----
-
-## Phase 4: Channels
-
-1. **List candidates.** Brainstorm 6 to 10 channels that fit this ICP. Ground each one
-   in where this specific person already spends attention (named subreddits, Slack
-   or Discord communities, newsletters, conferences, marketplaces, search terms,
-   the client's existing user base and email list, partners, cold outbound to a named
-   list, Product Hunt, Hacker News, app stores, package registries).
-
-2. **Score them** in a table, 1 to 5 each:
-
-   | Channel | Reaches ICP | Cost (time + $) | Team fit | Compounds? | Total |
-   |---------|-------------|-----------------|----------|------------|-------|
-
-   "Team fit" means whoever owns the channel (us or the client, per the brief) can
-   actually do it well. "Compounds" means it gets cheaper or better over time (SEO,
-   community, integrations) versus a one-day spike (a launch post).
-
-3. **Pick one primary and at most one secondary** via AskUserQuestion. Recommend the
-   top scorer. If the user wants more than two, push back once:
-   "Two channels done well beats six done badly. Which one would you keep if you
-   could only keep one?" Respect their call after that.
-
-4. **First 20 names (Shape A and C especially).** Ask the user to list, or help them
-   find, 20 specific people or companies matching the ICP to contact directly during
-   the alpha and beta. Put the list (or the plan to build it) in the doc. Never scrape
-   or contact anyone yourself.
-
----
-
-## Phase 5: Pricing
+Even a feature inside an existing product can change pricing or packaging. Too many
+launches find out days before launch day that a "free" feature needed its own price
+or a packaging change. Settle it now.
 
 1. Ask via AskUserQuestion: **"Is pricing locked?"**
    - A) **Locked.** The price is decided (by the client, a contract, or us) and won't
      change for this launch.
    - B) **Not locked.** We have a starting point, but it can still move.
-   - C) **No pricing.** It's free or included in an existing plan.
+   - C) **No new pricing.** It's free or included in existing plans.
 
-2. **If C:** record that and why, then move on.
+2. **Ask, one at a time, even for C**, because packaging still matters:
+   - **Availability by package:** which plans or tiers get it? Is there a usage-based
+     limit or value metric (seats, projects, API calls, volume) that separates them?
+   - **Will we eventually charge for it?** If it's free now and paid later, what's the
+     sequence and when do users hear about it?
+   - **Access and gating:** who gets access, and what do people without access see?
+     A locked teaser that invites an upgrade, or nothing at all? Check Phase 0's
+     findings for existing entitlement or plan checks in the code.
 
-3. **Either way (A or B), ask: "What will the pricing be?"** Get the specifics, one
-   question at a time:
+3. **For A or B, ask: "What will the pricing be?"** Get the specifics:
    - **Model:** per seat, per usage, flat subscription, one-time, freemium, free
      trial, or open core.
    - **Tiers and prices:** names, amounts, currency, monthly or annual, and what's in
-     each tier.
+     each.
    - **Free line:** what people get without paying, and what makes them pay.
-   - **Alpha and beta pricing:** free, discounted, or full price? Do early users keep
-     a discount after GA ("grandfathering")? Write the promise down. Early users
-     remember what they were told.
+   - **Early access and beta pricing:** free, discounted, or full price? Do early
+     users keep a discount after launch ("grandfathering")? Write the promise down.
+     Early users remember what they were told.
    For a client launch, ask who on the client side decided the price, so the doc
    names the owner.
 
-4. **If A (locked):** record it exactly as given. Don't argue with a locked price, but
-   if it looks far off from what people pay for today's alternative (Phase 2), flag
-   that once as a risk in the pre-mortem.
+4. **If A (locked):** record it exactly. Don't argue with a locked price, but if it
+   looks far off from the competitor pricing in Phase 2 or the cost of the
+   workaround, flag that once as a risk in the pre-mortem.
 
 5. **If B (not locked):**
-   - Anchor the starting price to the cost of today's alternative. A price with no
-     anchor is a guess. Label it **assumption** unless there's real data.
-   - Set a **pricing lock date**: the date by which the price must be final.
-     Default to before the staged rollout starts, so the A/B test measures the
-     product rather than the price.
-   - Ask whether to **test price** at all. Recommend testing price in the beta with
-     a small group (different offers to different cohorts, or price-sensitivity
-     questions in beta interviews), not in the 50% rollout. Changing price and
-     product in the same split muddies both results, and showing two prices to two
-     halves of live users can upset customers and may raise legal questions in some
-     regions. If the user still wants a price test in the rollout, record it as a
-     separate experiment with its own metric and the client's explicit sign-off.
+   - Anchor the starting price to competitor pricing and the cost of today's
+     workaround. A price with no anchor is a guess. Label it **assumption** unless
+     there's real data.
+   - Set a **pricing lock date**, by default before the 50% rollout starts, so the
+     A/B test measures the product rather than the price.
+   - Recommend testing price in the beta with a small group (different offers to
+     different cohorts, or price questions in beta interviews), not in the 50%
+     rollout. Changing price and product in the same split muddies both results,
+     and showing two prices to two halves of live users can upset customers and may
+     raise legal questions in some regions. If the user still wants a price test in
+     the rollout, record it as a separate experiment with its own metric and the
+     client's explicit sign-off.
 
 ---
 
-## Phase 6: Milestones and Staged Rollout
+## Phase 4: Positioning and Messaging
 
-### 6a. Milestones
+1. **Fill the positioning template** from Phases 1 to 3, then show it and ask the
+   user to fix anything wrong:
 
-Propose milestones working back from the target GA date in the brief. Default set,
-adjusted to the launch shape:
+   | Field | Answer |
+   |---|---|
+   | Product name | |
+   | Market category | What category it competes in |
+   | Company profile | The type of company that cares about this value |
+   | Target persona | The people in those companies who care |
+   | Job to be done | When {situation}, they want to {motivation}, so they can {outcome} |
+   | Competing alternatives | What they'd use instead (include the workaround) |
+   | Problem or pain | What it solves |
+   | Key differentiators | Unique features and capabilities |
+   | Enabled value | The differentiated value customers get |
+   | Cost of inaction | What not solving this costs them |
 
-| Milestone | Who sees it | Purpose |
-|-----------|-------------|---------|
-| **Internal dogfood** | Our team (and the client's team, for a client launch) | Catch the obvious breaks. Everyone uses it for real work. |
-| **Alpha** | 5 to 20 hand-picked users, often from the first-20 list | Does it solve the problem? Expect rough edges. Talk to every user. |
-| **Beta** | A larger invited or opt-in group (tens to hundreds) | Does it hold up with less hand-holding? Onboarding, support load, early metrics. Pricing tests live here if Phase 5 calls for them. |
-| **Staged rollout (50%)** | Half of eligible users get it; the other half is the comparison group | Measure real impact with an A/B test, then decide on full launch. |
-| **GA** | Everyone | Full launch, the channel push, and the 30-day win clock starts. |
+2. **Write the launch narrative** from the template: a positioning statement and a
+   one-liner (under 12 words, no jargon, something a customer would repeat to a
+   friend), plus three proof points from the product as it exists today. If a proof
+   point depends on something not yet built, cut it or flag it. For a client launch,
+   check it against the client's brand rules.
 
-For each milestone, fill in with the user:
-- **Dates:** start and end.
-- **Entry criteria:** what must be true to start.
-- **Exit criteria (go/no-go):** what must be true to move to the next milestone, as
-  numbers where possible ("activation at 40% or better among beta users", "no open
-  severity-1 bugs", "support replies under 4 hours").
-- **Owner**, and for a client launch, **who on the client side signs off** on the
-  move to the next milestone.
+   > For **{target persona at company profile}** who **{problem}**, **{product}** is
+   > the **{market category}** that **{enabled value}**. Unlike **{competing
+   > alternative}**, it **{key differentiator}**.
 
-Skip or merge milestones that don't fit (Shape B often skips a public beta; Shape A
-may have too few users for a meaningful 50% split, see 6c). Say what you changed and
-why. If the dates don't fit before the GA date, say so plainly and ask which gives:
-the date or a milestone.
+3. The template is a thinking tool, not the finished messaging. Note which teams need
+   the narrative turned into content (sales, CS, marketing). That content becomes the
+   bill of materials in Phase 9. Don't write it here.
 
-### 6b. The 50% rollout and A/B test
+Ask the user to approve or edit the positioning before moving on. For a client launch,
+mark it "pending client approval" unless the user says the client already agreed.
+
+---
+
+## Phase 5: Launch Team
+
+A launch touches several teams, so name who does what. Ask for the people in one
+message, then build a RACI table (Responsible: does the work; Accountable: owns the
+outcome, one person per row; Consulted: gives input; Informed: kept in the loop):
+
+| Area | Responsible | Accountable | Consulted | Informed |
+|---|---|---|---|---|
+| Product and rollout | | | | |
+| Positioning and messaging | | | | |
+| Pricing and packaging | | | | |
+| Content and campaign | | | | |
+| Sales enablement | | | | |
+| CS and support enablement | | | | |
+| Success metrics and analytics | | | | |
+| Go/no-go decisions | | | | |
+
+For a client launch, mark each person as **us** or **client**, and make sure the
+client approver from the brief is Accountable for go/no-go and pricing. Small teams
+will have one person on many rows. That's fine. Fit the table to the team; drop rows
+that don't apply. An empty Accountable cell is a gap: ask who owns it.
+
+---
+
+## Phase 6: Objectives
+
+Launches with no defined goals let a mediocre result hide. Set objectives and key
+results (OKRs) now: an objective is the meaningful goal, and key results are the
+measurable outcomes that, when all are met, mean the objective is met.
+
+1. Start from the 30-day win in Phase 1. Draft one objective (Tier 1 can have two)
+   and two to four key results, each with a **baseline, target, owner, and data
+   source**. Examples of the shape: "+20% adoption of feature X among existing
+   customers", "+10% competitive win rate", "$1M in new annual revenue from the new
+   segment".
+2. Ask the user to confirm the numbers. Label any target without a baseline as an
+   **assumption** and add "get the baseline" to the open questions.
+3. It's fine for these to change as launch day gets closer. It's not fine to go into
+   launch week without them.
+
+| Objective | Key result | Baseline | Target | Owner | Source |
+|---|---|---|---|---|---|
+
+---
+
+## Phase 7: Distribution Channels
+
+A lot of launch goals are unrealistic because nobody checked them against the
+channels the team actually has.
+
+1. **List candidate channels** for this ICP and launch audience: the client's
+   existing customer email list, in-app messages, sales and SDR outreach, CS
+   conversations, the blog and changelog, LinkedIn and other social, named
+   communities, partners, paid ads, Product Hunt, Hacker News, app stores, package
+   registries.
+
+2. **Run the distribution math** for the top candidates. Ask the user for the reach
+   numbers they know (list size, followers, monthly traffic, number of reps) and
+   label every rate an **assumption** unless they have real data:
+
+   | Channel | Reach (impressions) | Click or open rate | Visits | Conversion rate | Conversions | Owner (us / client) |
+   |---|---|---|---|---|---|---|
+
+3. **Reality check.** Add up the expected conversions and compare them to the key
+   results in Phase 6. If the goals are out of reach, say so plainly and ask which
+   gives: lower the target, add a channel (paid, partners), or extend the timeline.
+
+4. **Pick one primary and at most one secondary** via AskUserQuestion. Recommend
+   the channel with the best expected return, not the most visible one. A great
+   LinkedIn post that reaches a few hundred people loses to an email list that
+   reaches thousands of buyers. If the user wants more than two, push back once,
+   then respect their call.
+
+5. **First 20 names (new products especially).** Ask the user to list, or help them
+   find, 20 specific people or companies matching the ICP to invite to early access.
+   Never scrape or contact anyone yourself.
+
+---
+
+## Phase 8: Milestones and Staged Rollout
+
+### 8a. Milestones
+
+Don't plan the launch task by task. Set the major milestones, then work back from
+launch day. Default set, adjusted to the tier and launch shape:
+
+| Milestone | What happens |
+|---|---|
+| **Kickoff meeting** | Launch team aligned on the brief, tier, objectives, RACI, and dates. |
+| **Internal dogfood** | Our team (and the client's team) uses it for real work. Catch the obvious breaks. |
+| **Alpha / early access** | 5 to 20 hand-picked users, often from the first-20 list. Does it solve the problem? Talk to every user. Loop sales and CS in here so they learn it early. |
+| **Beta** | A larger invited or opt-in group. Does it hold up with less hand-holding? Onboarding, support load, early metrics. Pricing tests live here if Phase 3 calls for them. Collect a customer story for launch content. |
+| **Sales and CS enablement deadline** | Enablement delivered and sales leadership confirms the team is ready. A stage gate: launch day doesn't happen without it. |
+| **Staged rollout (50%)** | Half of eligible users get it, half don't. A/B test decides the full launch (8b). |
+| **Go/no-go decision** | Results read against the decision rule, signed off by the Accountable person. |
+| **Customer launch (GA)** | Everyone eligible gets it. Existing customers are told through owned channels. |
+| **Launch day** | The public announcement to the wider market through the primary channel. Often the same day as GA, sometimes a few days after so the team can confirm GA is stable. |
+| **30-day review** | Results against the OKRs. |
+
+For each milestone, fill in with the user: **dates**, **entry criteria**, **exit
+criteria** (go/no-go, as numbers where possible: "activation at 40% or better among
+beta users", "no open severity-1 bugs", "support replies under 4 hours"), the
+**owner**, and for a client launch, **who on the client side signs off**.
+
+Skip or merge milestones that don't fit (Tier 2 often skips a public beta; Tier 3
+might be dogfood then GA; a new product with few users may not have the traffic for
+a 50% split, see 8c). Say what you changed and why. If the dates don't fit before
+launch day, say so plainly and ask which gives: the date or a milestone.
+
+### 8b. The 50% rollout and A/B test
 
 The default plan: at the staged rollout milestone, **50% of eligible users get the
 new product or feature (the test group) and 50% don't (the control group)**. After a
 set period, compare the two and decide whether to launch to everyone. Confirm the
-split with the user. Some teams start at 5 to 10% for a day to catch crashes, then
-go to 50%. Offer that as an option, not a requirement.
+split with the user. Some teams start at 5 to 10% for a day to catch crashes, then go
+to 50%. Offer that as an option, not a requirement.
 
-Work through these with the user, one at a time, and write each one down. All of it
-gets agreed **before** the rollout starts.
+Work through these one at a time and write each down. All of it is agreed **before**
+the rollout starts.
 
-1. **Who's eligible.** All users, a region, a plan tier, new signups only? How are
-   users assigned (random by user ID, by account, by company)? For B2B, assign by
-   account or company so people at the same company see the same thing.
-2. **Primary metric.** One number the decision hangs on, tied to the 30-day win (for
-   example: conversion to paid, weekly active use of the feature, revenue per user,
-   task completion rate).
-3. **Guardrail metrics.** Two to four numbers that must not get worse: error rate,
-   page load time, support tickets, churn or cancellations, revenue in the control's
-   core flow.
-4. **Minimum lift worth acting on.** The smallest improvement in the primary metric
-   that would justify launching (for example, "+2 percentage points on
-   conversion").
+1. **Who's eligible**, and how users are assigned (random by user ID, by account, by
+   company). For B2B, assign by account or company so people at the same company see
+   the same thing.
+2. **Primary metric:** one number the decision hangs on, usually the main key result
+   from Phase 6.
+3. **Guardrail metrics:** two to four numbers that must not get worse (error rate,
+   page load time, support tickets, cancellations, revenue in the core flow).
+4. **Minimum lift worth acting on:** the smallest improvement in the primary metric
+   that would justify launching (for example, "+2 percentage points on conversion").
 5. **Duration and sample size.** Run at least one full week, so weekday and weekend
-   behavior are both in. Estimate the users needed per group with the rough rule:
+   behavior are both in. Estimate users needed per group with the rough rule
    `n per group ≈ 16 × p × (1 − p) / (minimum lift)²`, where `p` is the current rate
    of the primary metric (both as fractions). Example: 10% baseline conversion and a
-   2-point minimum lift gives 16 × 0.1 × 0.9 / 0.02² = 3,600 users per group. Compare
-   that to the eligible traffic from the brief. If it would take more than about 4
-   weeks to get there, say so: the options are a bigger minimum lift, a longer test,
-   or a different decision method (beta interviews plus a 100% launch watched
-   closely). Label the estimate an **assumption** until real baseline data comes in.
-6. **The decision rule.** Write it as three outcomes:
+   2-point minimum lift gives 16 × 0.1 × 0.9 / 0.02² = 3,600 users per group.
+   Compare that to the eligible traffic. If it would take more than about 4 weeks,
+   say so: the options are a bigger minimum lift, a longer test, or the fallback in
+   8c. Label the estimate an **assumption** until real baseline data comes in.
+6. **The decision rule**, as three outcomes:
    - **Launch to 100%** if the primary metric improves by at least the minimum lift
      and no guardrail gets worse.
    - **Iterate and re-test** if the result is flat or unclear: name what changes and
      how long the second test runs.
    - **Roll back** if any guardrail gets meaningfully worse or the primary metric
      drops.
-   For a client launch, the client approver from the brief signs off on this rule
-   before the rollout starts.
-7. **No peeking.** Agree not to call the test early because the first few days look
-   good or bad, unless a guardrail breaks badly (a real outage or a spike in
-   cancellations). That's the only early stop.
-8. **Tooling.** Use what Phase 0 found. Note how the split will be done (flag
-   service, analytics experiment, homegrown), where results will be read, and who
-   reads them. If nothing was found, add "set up feature flags and experiment
-   tracking" to the readiness checklist with an owner and a date.
+   The person Accountable for go/no-go in the RACI signs off on this rule before the
+   rollout starts. For a client launch, that's the client approver.
+7. **No peeking.** Don't call the test early because the first days look good or bad,
+   unless a guardrail breaks badly (a real outage, a spike in cancellations). That's
+   the only early stop.
+8. **Tooling.** Use what Phase 0 found. Note how the split will be done (flag service,
+   analytics experiment, homegrown), where results are read, and who reads them. If
+   nothing was found, add "set up feature flags and experiment tracking" to the
+   readiness checklist with an owner and a date.
 
-### 6c. When a 50/50 test doesn't fit
+### 8c. When a 50/50 test doesn't fit
 
 Say so plainly instead of forcing it, if:
 - there isn't enough traffic to reach the sample size in about 4 weeks,
@@ -406,66 +514,84 @@ Say so plainly instead of forcing it, if:
   sides need it, a hardware launch), or
 - the client has committed to launching to everyone on a fixed date.
 Then propose the fallback: a time-boxed beta with clear exit numbers, followed by a
-100% launch with close monitoring and a rollback plan. Record which one was chosen.
+100% launch with close monitoring and a rollback plan. Record which was chosen.
 
-### 6d. Launch sequence and readiness
+---
 
-1. **Dated sequence.** Turn the milestones into a dated sequence:
+## Phase 9: Bill of Materials and Enablement
 
-   | When | What | Owner (us / client) | Done when |
-   |------|------|---------------------|-----------|
-   | {dogfood dates} | ... | | |
-   | {alpha dates} | ... | | |
-   | {beta dates} | ... | | |
-   | {rollout start} to {decision date} | 50% rollout, A/B test running | | |
-   | {decision date} | Go/no-go call against the decision rule | | |
-   | GA day | Channel push. Hour by hour if the channel rewards timing (HN, Product Hunt) | | |
-   | GA+1 to GA+14 | Follow-ups, reply to every comment, fix what breaks | | |
-   | GA+30 | Review against the 30-day win | | |
+### 9a. Bill of materials
 
-2. **Readiness checklist.** Check each item against the actual repo. Say which are
+List every launch deliverable with an owner and due date, tied to a milestone. Keep it
+to deliverables, not sub-tasks. A simple board (Notion, Google Sheets, Linear) is
+enough. Don't write the content here.
+
+| Deliverable | For (sales / CS / marketing / customers) | Owner (us / client) | Due | Milestone |
+|---|---|---|---|---|
+
+Typical items, trimmed to the tier: landing page, launch email, in-app announcement,
+release notes or changelog, blog post, social posts, demo video or interactive demo,
+help center articles, pricing page update, customer case study from early access, PR
+or press notes (Tier 1).
+
+### 9b. Sales and CS enablement
+
+Sales and CS are a distribution channel. When they're looped in late, they make up
+their own messaging, miss deals, and get surprised by questions they can't answer. Skip
+this part only if there's no sales or CS team (say so).
+
+Minimum viable enablement, each added to the bill of materials with an owner:
+- **Messaging deck:** a few slides with the key messages, customer-facing where
+  possible so reps can use them on calls.
+- **Internal FAQ:** expected prospect and customer questions with answers. Grows as
+  reps ask questions before launch.
+- **Demo video or interactive demo:** a simple recorded walkthrough is fine.
+- **One or two content pieces** reps can send: a landing page, and ideally a customer
+  story from early access.
+
+Set the **enablement deadline** milestone before launch day, and get sales leadership
+to confirm the team is "ready" as a gate.
+
+---
+
+## Phase 10: Launch Day and Readiness
+
+1. **Launch day checklist.** Everything that has to go live, with an owner and a time:
+   product deployed or flag flipped, emails sent, social posts published, in-app
+   messages live, pricing page live, sales and CS enabled, support staffed.
+
+2. **Momentum plan.** Launch day is about building energy, not just hitting publish.
+   Name who engages on every social post and shares the launch, and which small wins
+   get celebrated internally through launch week (signup milestones, demos booked,
+   customer mentions, reps using the messaging on calls).
+
+3. **Readiness checklist.** Check each item against the actual repo. Say which are
    true today, which aren't, and which gstack skill closes the gap:
 
    - [ ] The core flow works end-to-end on production. (`/qa`)
    - [ ] Feature flags can split users 50/50 and turn the feature off instantly.
-   - [ ] Analytics fire for the primary metric and every guardrail, split by test and
-         control group.
+   - [ ] Analytics fire for every key result and guardrail, split by test and control.
+   - [ ] Access and gating match the packaging in Phase 3.
+   - [ ] Pricing is live in billing and matches the doc (if priced).
    - [ ] Onboarding gets a new user to the "aha" moment without help.
    - [ ] Pages hold up under a launch-day spike. (`/benchmark`)
-   - [ ] Post-deploy monitoring is ready for rollout and GA days. (`/canary`)
+   - [ ] Post-deploy monitoring is ready for rollout and launch day. (`/canary`)
    - [ ] There is a rollback path if something breaks. (`/setup-deploy`)
-   - [ ] Pricing is live in billing and matches the doc (if priced).
-   - [ ] Someone owns support replies during beta, rollout, and GA.
-   - [ ] Docs and README match what ships. (`/document-release`)
-   - [ ] Client sign-offs collected: positioning, pricing, decision rule (client
-         launches).
+   - [ ] Docs and help articles match what ships. (`/document-release`)
+   - [ ] Sales and CS confirmed ready.
+   - [ ] Sign-offs collected: positioning, pricing, decision rule (client launches:
+         from the client approver).
 
-   Unchecked items go into the sequence table with an owner and a date.
+   Unchecked items go into the milestone plan with an owner and a date.
 
----
-
-## Phase 7: Metrics and the Pre-Mortem
-
-1. **The launch metric.** The 30-day win from Phase 1, made measurable: a number, a
-   source, and a date. Usually this is the same as the A/B test's primary metric,
-   measured after GA.
-2. **Three to five leading indicators** you can see in the first week of beta and GA
-   (visits from the primary channel, signups, activation rate, replies from the first
-   20, demo calls booked).
-3. **Post-GA rules, decided now.**
-   - "If by GA+30 we're below {X}, we {change channel / reposition / revisit
-     pricing}."
-   - "If we're above {Y}, we {double the primary channel / start the secondary}."
-   Deciding this before launch is the point. After launch, every number looks
-   "promising."
-4. **Pre-mortem.** "It's 30 days after GA and it flopped. What's the most likely
-   reason?" Get the top three. For each, write one thing in the plan that makes it
-   less likely. For a client launch, include at least one client-side risk (a late
-   sign-off, a scope change, a missed handoff).
+4. **Pre-mortem.** "It's 30 days after launch day and it flopped. What's the most
+   likely reason?" Get the top three. For each, write one thing in the plan that
+   makes it less likely. For a client launch, include at least one client-side risk
+   (a late sign-off, a scope change, a missed handoff).
 
 ---
 
-## Phase 8: Write the GTM Plan
+## Phase 11: Write the GTM Plan
 
 ```bash
 {{SLUG_SETUP}}
@@ -478,14 +604,16 @@ echo "PRIOR: ${PRIOR:-none}"
 
 If `PRIOR` is set, add a `Supersedes:` line pointing at it.
 
-Write to `~/.gstack/projects/{slug}/{user}-{branch}-gtm-{datetime}.md`:
+Write to `~/.gstack/projects/{slug}/{user}-{branch}-gtm-{datetime}.md`. Leave out
+sections the tier skipped, and say in one line at the top which ones and why.
 
 ```markdown
 # GTM Plan: {product or feature}{ for {client}, if a client launch}
 
 Generated by /gtm on {date}
 Branch: {branch}
-Launch shape: {A/B/C/D, in words}
+Launch tier: {1-4} (business impact {n}/5, customer impact {n}/5)
+Company stage: {...}
 Design doc: {path, or "none"}
 Supersedes: {prior path, if any}
 
@@ -497,58 +625,59 @@ Supersedes: {prior path, if any}
 | Our launch owner | {name} |
 | Product | {name}: {what it does} |
 | Current stage | {...} |
-| Target GA date | {date} ({fixed / flexible}, why) |
-| Who owns what | {eng, marketing, sales, support, analytics, pricing: us or client} |
+| Launch day | {date} ({fixed / flexible}, why) |
+| Who owns what | {eng, marketing, sales, CS, analytics, pricing: us or client} |
 | Existing users | {...} |
 | Constraints | {...} |
 
-## The 30-Day Win
-{metric, number, source, date; client's number if different}
+## Competitive Research
+{table, buying process, room to stand apart, customer words; or "skipped"}
 
-## Customer
-- **ICP:** {narrowest description}
-- **Named examples:** {real people or companies, if given}
-- **Trigger moment:** {...}
-- **Today's alternative:** {...}
-- **Why they switch:** {...}
+## ICP
+- **Who:** {company profile, persona, named examples}
+- **Job to be done:** {...}
+- **Problems and desired outcome:** {...}
+- **Tools used today:** {...}
 - **Launch audience:** {prospects / existing customers / both}
-- **Buying process:** {who finds, decides, pays; what has to happen first}
 - **Evidence so far:** {...}
 
-## Positioning
-- **Statement:** {approved positioning} ({approved / pending client approval})
+## Pricing and Packaging
+- **Status:** {locked / not locked, lock date {date} / no new pricing}
+- **Decided by:** {name}
+- **Availability by package:** {...}
+- **Future charging plan:** {...}
+- **Access and gating:** {who gets it; what others see}
+- **Model and tiers:** {table of tier, price, currency, billing period, what's included}
+- **Free line:** {...}
+- **Early access / beta pricing and grandfathering:** {...}
+- **Pricing test:** {none / beta cohort / separate rollout experiment, with metric}
+
+## Positioning and Messaging
+{template table}
+- **Positioning statement:** {...} ({approved / pending client approval})
 - **One-liner:** {...}
 - **Proof points:** {three}
-- **Table stakes (what everyone claims):** {from competitive research, or "not checked"}
+- **Teams that need content:** {sales / CS / marketing}
 
-## Competitive Notes
-{competitor and substitute table, or "skipped"}
+## Launch Team (RACI)
+{table, us / client marked}
+
+## Objectives
+{OKR table}
 
 ## Channels
-{scoring table}
-- **Primary:** {channel} because {reason} (owner: {us / client})
+{distribution math table}
+- **Primary:** {channel} because {reason}
 - **Secondary:** {channel or "none"}
-- **Cut:** {channels considered and dropped, one line each}
-
-## First 20
-{names, or how the list gets built and by when}
-
-## Pricing
-- **Status:** {locked / not locked, lock date {date} / no pricing}
-- **Decided by:** {name}
-- **Model:** {...}
-- **Tiers:** {table of tier, price, currency, billing period, what's included}
-- **Free line:** {...}
-- **Alpha / beta pricing:** {...}
-- **Grandfathering promise:** {...}
-- **Pricing test:** {none / beta cohort test / separate rollout experiment, with metric}
+- **Reality check:** {expected vs key results, and what changed}
+- **First 20:** {names, or how the list gets built and by when}
 
 ## Milestones
-| Milestone | Dates | Audience | Entry criteria | Exit criteria (go/no-go) | Owner | Client sign-off |
-|-----------|-------|----------|----------------|--------------------------|-------|-----------------|
+| Milestone | Dates | Entry criteria | Exit criteria (go/no-go) | Owner | Sign-off |
+|---|---|---|---|---|---|
 
 ## Staged Rollout and A/B Test
-- **Split:** {50/50, or ramp e.g. 10% for a day then 50%}
+- **Split:** {50/50, or ramp}
 - **Eligible users and assignment:** {...}
 - **Primary metric:** {...} (baseline: {value or assumption})
 - **Guardrails:** {...}
@@ -556,19 +685,21 @@ Supersedes: {prior path, if any}
 - **Sample size and duration:** {n per group, weeks, the math, assumptions}
 - **Decision rule:** launch to 100% if {...}; iterate if {...}; roll back if {...}
 - **Early stop:** only if {guardrail breach}
-- **Tooling:** {flag service / analytics / homegrown / to be set up}
+- **Tooling:** {...}
 - **Decision date and who decides:** {date, names}
 - **Fallback (if no A/B test):** {...}
 
-## Launch Sequence
-{dated table}
+## Bill of Materials
+{table}
+
+## Sales and CS Enablement
+{messaging deck, FAQ, demo, content pieces: owners and dates; ready gate}
+
+## Launch Day
+{go-live checklist with owners and times; momentum plan}
 
 ## Readiness
 {checklist with status and owner}
-
-## Metrics
-- **Leading indicators:** {...}
-- **Post-GA rules:** below {X}: {...}; above {Y}: {...}
 
 ## Pre-Mortem
 {top three failure reasons, each with its counter-move}
@@ -577,15 +708,15 @@ Supersedes: {prior path, if any}
 {everything still unknown, each with who has to answer it and by when}
 
 ## Assumptions
-{every unsourced number or claim in this doc, listed}
+{every unsourced number or claim in this doc}
 
 ## The Assignment
 {one concrete action for this week}
 ```
 
 After writing, tell the user:
-**"GTM plan saved to: {full path}."** Then offer, via AskUserQuestion, to also copy
-it into the repo (for example `docs/gtm/{date}-{slug}.md`) so the team can see it.
+**"GTM plan saved to: {full path}."** Then offer, via AskUserQuestion, to also copy it
+into the repo (for example `docs/gtm/{date}-{slug}.md`) so the team can see it.
 Options: A) Copy into the repo. B) Keep it local only. Only copy on A, and do not
 commit unless the user asks. For a client launch, remind the user that the doc names
 the client and their pricing, so check who can see the repo before copying it there.
@@ -594,19 +725,18 @@ the client and their pricing, so check who can see the repo before copying it th
 
 ---
 
-## Phase 9: The Assignment
+## Phase 12: The Assignment
 
 End with exactly one concrete thing to do this week, sized to where the launch is.
 Not "launch it." Examples:
-- "Send the client approver the decision rule and the pricing table, and get a yes
-  or a change by Thursday. Nothing past beta moves without it."
-- "Message the first 10 names on your alpha list today with the one-liner and a
-  2-minute demo link. Count replies by Friday."
+- "Book the kickoff with the client approver this week. Bring the brief, the tier,
+  and the RACI, and leave with a named owner for every row."
+- "Send the client the pricing and packaging questions from Phase 3 and get answers
+  by Thursday. Nothing past beta moves until access and pricing are settled."
 - "Get the primary metric firing in analytics, split by test and control, before
-  the beta starts. You can't run an A/B test you can't see."
+  early access starts. You can't run an A/B test you can't see."
 
 Then suggest next skills where they fit:
-- **`/plan-ceo-review`** to pressure-test scope before the GA date.
-- **`/qa`**, **`/benchmark`**, **`/canary`** for the readiness gaps in Phase 6.
-- **`/retro`** at GA+30 to review the launch against the 30-day win and the
-  post-GA rules.
+- **`/plan-ceo-review`** to pressure-test scope before launch day.
+- **`/qa`**, **`/benchmark`**, **`/canary`** for the readiness gaps in Phase 10.
+- **`/retro`** at the 30-day review to check results against the OKRs.
